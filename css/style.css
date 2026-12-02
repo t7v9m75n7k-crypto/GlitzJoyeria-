@@ -120,6 +120,12 @@ svg{stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-l
 .add:hover{background:var(--gold-dark)}
 .add:active{transform:scale(.97)}
 .add.done{background:var(--gold)}
+.card.sold .pic img{filter:grayscale(.55);opacity:.55}
+.card.sold .pic img.ok{opacity:.55}
+.card.sold .price{color:var(--muted);text-decoration:line-through}
+.tag-sold{position:absolute;top:12px;left:12px;z-index:2;padding:5px 12px;border-radius:14px;background:var(--ink);color:#fff;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.add:disabled{background:var(--line);color:var(--muted);cursor:not-allowed}
+.add:disabled:hover{background:var(--line)}
 .card.shake{animation:shake .45s}
 @keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
 

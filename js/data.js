@@ -942,14 +942,14 @@ window.CATALOGO = {
 "n":"Collar"
 },
 {
-"c":"1701155",
+"c":"1701155","ag":1,
 "p":67,
 "k":"Largo",
 "fijo":"18 cm",
 "n":"Pulsera"
 },
 {
-"c":"1717400",
+"c":"1717400","ag":1,
 "p":68,
 "k":"Largo",
 "fijo":"18 cm",
@@ -977,7 +977,7 @@ window.CATALOGO = {
 "n":"Pulsera"
 },
 {
-"c":"1700573",
+"c":"1700573","ag":1,
 "p":119,
 "k":"Largo",
 "fijo":"18 cm",

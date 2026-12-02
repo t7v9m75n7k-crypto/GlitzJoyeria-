@@ -63,6 +63,7 @@
   }
 
   function addToCart(p, v) {
+    if (p.ag) { toast("Este modelo está agotado"); return false; }
     var line = find(p.c, v);
     var cur = line ? line.q : 0;
     if (cur >= maxOf(p, v)) {
@@ -178,7 +179,7 @@
   }
 
   function buildCard(p, idx) {
-    var card = el("article", "card reveal");
+    var card = el("article", "card reveal" + (p.ag ? " sold" : ""));
     card.style.setProperty("--d", (idx % 4) * 0.07 + "s");
 
     var pic = el("div", "pic");
@@ -191,6 +192,7 @@
     img.onerror = function () { img.remove(); };
     img.src = FOTOS + p.c + ".jpg";
     pic.appendChild(img);
+    if (p.ag) pic.appendChild(el("span", "tag-sold", "Agotado"));
     card.appendChild(pic);
 
     var body = el("div", "body");
@@ -212,7 +214,7 @@
       }
     }
 
-    var needsChoice = p.o && p.o.length > 1;
+    var needsChoice = !p.ag && p.o && p.o.length > 1;
     if (needsChoice) {
       body.appendChild(el("div", "opt-label", p.k === "Talla" ? "Talla" : "Largo"));
       var chips = el("div", "chips");
@@ -237,8 +239,9 @@
     }
     paint();
 
-    var add = el("button", "add", "Agregar al carrito");
+    var add = el("button", "add", p.ag ? "Agotado" : "Agregar al carrito");
     add.type = "button";
+    if (p.ag) add.disabled = true;
     add.onclick = function () {
       if (needsChoice && !selected) {
         toast(p.k === "Talla" ? "Elige tu talla primero" : "Elige el largo primero");
@@ -344,7 +347,7 @@
   function init() {
     buildGrids();
     // quitar del carrito guardado lo que ya no exista
-    cart = cart.filter(function (l) { return PRODUCTS[l.c]; });
+    cart = cart.filter(function (l) { return PRODUCTS[l.c] && !PRODUCTS[l.c].ag; });
     renderCart();
     setupMotion();
 
