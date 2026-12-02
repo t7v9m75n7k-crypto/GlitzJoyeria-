@@ -949,7 +949,7 @@ window.CATALOGO = {
 "n":"Pulsera"
 },
 {
-"c":"1717400","ag":1,
+"c":"1717400",
 "p":68,
 "k":"Largo",
 "fijo":"18 cm",
