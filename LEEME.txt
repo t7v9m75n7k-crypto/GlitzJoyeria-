@@ -1,0 +1,5 @@
+GLITZ JOYERÍA · CATÁLOGO WEB
+
+1. Sube TODO el contenido de esta carpeta a tu repositorio de GitHub (index.html, css, js, fotos).
+2. Fotos: carpeta "fotos", una por modelo con el código como nombre (ej. 1910534.jpg).
+3. Cambiar precios, tallas o largos: js/data.js. Cambiar el número de WhatsApp: js/app.js (WHATSAPP).
