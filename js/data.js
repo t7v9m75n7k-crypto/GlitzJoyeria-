@@ -793,23 +793,6 @@ window.CATALOGO = {
 "n":"Anillo"
 },
 {
-"c":"N023",
-"p":69,
-"k":"Talla",
-"o":[
-{
-"v":"6 3/8"
-},
-{
-"v":"7 1/4"
-},
-{
-"v":"8 1/8"
-}
-],
-"n":"Anillo Cruzado Pavé"
-},
-{
 "c":"N031",
 "p":69,
 "k":"Talla",
