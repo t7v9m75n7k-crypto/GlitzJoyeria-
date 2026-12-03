@@ -793,7 +793,7 @@ window.CATALOGO = {
 "n":"Anillo"
 },
 {
-"c":"N031",
+"c":"N031","ag":1,
 "p":69,
 "k":"Talla",
 "o":[
@@ -1020,7 +1020,7 @@ window.CATALOGO = {
 "n":"Aretes"
 },
 {
-"c":"N088",
+"c":"N088","ag":1,
 "p":19,
 "n":"Aretes Rombo Cristal"
 },
@@ -1175,7 +1175,7 @@ window.CATALOGO = {
 "n":"Aretes Doble Aro"
 },
 {
-"c":"N068",
+"c":"N068","ag":1,
 "p":29,
 "n":"Aretes Garra Pavé"
 },
