@@ -723,11 +723,6 @@ window.CATALOGO = {
 "n":"Aretes"
 },
 {
-"c":"1691975",
-"p":40,
-"n":"Aretes"
-},
-{
 "c":"1683200",
 "p":49,
 "n":"Aretes"
@@ -775,11 +770,6 @@ window.CATALOGO = {
 {
 "c":"1691954",
 "p":59,
-"n":"Aretes"
-},
-{
-"c":"1691985",
-"p":62,
 "n":"Aretes"
 },
 {
