@@ -6,6 +6,9 @@
   var WHATSAPP = "593993507057";            // número de pedidos
   var FOTOS = "fotos/";                     // carpeta de fotos: fotos/CODIGO.jpg
   var STORE = "glitz_carrito_v1";
+  // Base de datos (clave pública: solo puede LEER el catálogo)
+  var SUPABASE_URL = "https://yyrugshmxhexemtmnabi.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_SeedlJF7aUuvnPiWdCcJJg_Prf1Ha_Q";
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var el = function (tag, cls, txt) {
@@ -32,7 +35,9 @@
   }
   function maxOf(p, v) {
     var o = optionOf(p, v);
-    return o && o.max ? o.max : 99;
+    var max = o && o.max ? o.max : 99;
+    var stock = o && o.stock != null ? o.stock : p.stock;   // lo que queda según la app
+    return stock != null ? Math.min(max, stock) : max;
   }
   function optLabel(p, v) {
     if (!v) return "";
@@ -343,6 +348,59 @@
     frame();
   }
 
+  // ===== Precios y agotados desde la app =====
+  // Lo que no esté en la base se queda como dice data.js
+  function applyStock(catalog, rows) {
+    var db = {};
+    rows.forEach(function (r) { db[r.codigo] = r; });
+    function price(r, old) { return Number(r.precio) > 0 ? Number(r.precio) : old; }
+    Object.keys(catalog).forEach(function (sec) {
+      catalog[sec].forEach(function (p) {
+        var r = db[p.c];
+        if (r) {
+          var old = p.p;
+          p.p = price(r, p.p);
+          (p.o || []).forEach(function (o) { if (o.p === old) o.p = p.p; });
+          p.stock = r.cantidad;
+          p.ag = r.cantidad > 0 ? 0 : 1;
+          return;
+        }
+        // Modelos con un código por largo (ej. 139E + 18 cm = 139E18)
+        if (!p.o) return;
+        var found = false;
+        p.o.forEach(function (o) {
+          var x = db[p.c + parseInt(o.v, 10)];
+          if (!x) return;
+          found = true;
+          o.p = price(x, o.p != null ? o.p : p.p);
+          o.stock = x.cantidad;
+        });
+        if (!found) return;
+        var left = p.o.filter(function (o) { return o.stock == null || o.stock > 0; });
+        p.ag = left.length ? 0 : 1;
+        if (left.length) {
+          p.o = left;
+          p.p = Math.min.apply(null, left.map(function (o) { return o.p != null ? o.p : p.p; }));
+        }
+      });
+    });
+  }
+
+  function loadStock() {
+    if (!window.fetch) return Promise.resolve();
+    var request = fetch(SUPABASE_URL + "/rest/v1/joyas?select=codigo,precio,cantidad", {
+      headers: { apikey: SUPABASE_KEY }, cache: "no-store"
+    }).then(function (res) {
+      if (!res.ok) throw new Error("Supabase " + res.status);
+      return res.json();
+    });
+    // si la base tarda o falla, la página se muestra igual
+    var timeout = new Promise(function (ok, no) { setTimeout(function () { no(new Error("tiempo")); }, 4000); });
+    return Promise.race([request, timeout])
+      .then(function (rows) { applyStock(window.CATALOGO, rows); })
+      .catch(function (e) { console.warn("Sin datos de la base:", e.message); });
+  }
+
   // ===== Inicio =====
   function init() {
     buildGrids();
@@ -359,7 +417,8 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeCart(); });
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+  function start() { loadStock().then(init); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 
   // Para pruebas
   window.__glitz = { buildMessage: buildMessage, cart: function () { return cart; }, add: addToCart, products: PRODUCTS };
