@@ -92,7 +92,7 @@ label{font-size:14px;color:var(--mut);display:grid;gap:4px;align-content:start}
 <script>
 // ===== Configuración =====
 const SUPABASE_URL = "https://yyrugshmxhexemtmnabi.supabase.co";
-const SUPABASE_KEY = "PEGA_AQUI_TU_PUBLISHABLE_KEY"; // NUNCA la "secret" ni "service_role"
+const SUPABASE_KEY = "sb_publishable_SeedlJF7aUuvnPiWdCcJJg_Prf1Ha_Q"; // NUNCA la "secret" ni "service_role"
 
 const $=s=>document.querySelector(s);
 const money=n=>'$'+(Number(n)||0).toFixed(2);
@@ -215,7 +215,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#app'
   sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   const {data}=await sb.auth.getSession();
   if(data.session)enter();
-})();
+})();  
 </script>
 </body>
 </html>
