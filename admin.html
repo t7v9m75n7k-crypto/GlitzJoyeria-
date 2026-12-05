@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Glitz: inventario y ventas</title>
+<style>
+:root{--bg:#faf6ef;--card:#fffdf9;--ink:#2b251c;--mut:#766c5c;--gold:#8a6a24;--line:#e8dfce;--bad:#a8362a;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#171410;--card:#221e18;--ink:#f2ecdf;--mut:#aca290;--gold:#d6b56a;--line:#383126;--bad:#ff8d7e;--on:#1d1810}}
+:root[data-theme=light]{--bg:#faf6ef;--card:#fffdf9;--ink:#2b251c;--mut:#766c5c;--gold:#8a6a24;--line:#e8dfce;--bad:#a8362a;--on:#fff}
+:root[data-theme=dark]{--bg:#171410;--card:#221e18;--ink:#f2ecdf;--mut:#aca290;--gold:#d6b56a;--line:#383126;--bad:#ff8d7e;--on:#1d1810}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,sans-serif}
+main{max-width:900px;margin:auto;padding:16px}
+h1{font:600 26px Georgia,serif;margin:4px 0 12px}h2{font:600 19px Georgia,serif;margin:22px 0 10px}
+input,select,button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-height:44px}
+input,select{width:100%;min-width:0}
+button{cursor:pointer}.primary{background:var(--gold);color:var(--on);border-color:var(--gold);font-weight:600}
+button:disabled{opacity:.5}
+nav{display:flex;gap:8px}nav button{flex:1}nav button[aria-selected=true]{border-color:var(--gold);color:var(--gold);font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:14px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stats b{display:block;font-size:22px}.mut{color:var(--mut);font-size:14px}.bad{color:var(--bad)}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+label{font-size:14px;color:var(--mut);display:grid;gap:4px;align-content:start}
+.row{display:flex;gap:12px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.row img,.ph{width:88px;height:88px;border-radius:10px;object-fit:contain;background:var(--line)}
+.row img{background:#fff}
+.grow{flex:1;min-width:150px;overflow-wrap:anywhere}
+#msg{min-height:22px;margin:8px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Glitz: inventario y ventas</h1>
+<form id="login" class="card">
+<label>Correo<input name="email" type="email" required autocomplete="username"></label>
+<label>Contraseña<input name="password" type="password" required autocomplete="current-password"></label>
+<button class="primary">Entrar</button>
+</form>
+<div id="msg" class="mut" role="status"></div>
+<div id="app" hidden>
+<button id="logout">Salir</button>
+<nav>
+<button data-tab="inv" aria-selected="true">Inventario</button>
+<button data-tab="ven" aria-selected="false">Ventas</button>
+</nav>
+<div class="stats">
+<div class="card"><span class="mut">Vendido hoy</span><b id="sHoy">–</b></div>
+<div class="card"><span class="mut">Vendido este mes</span><b id="sMes">–</b></div>
+<div class="card"><span class="mut">Ganancia del mes</span><b id="sGan">–</b></div>
+<div class="card"><span class="mut">Por cobrar</span><b id="sDeb">–</b></div>
+</div>
+
+<section id="inv">
+<h2 id="pTitle">Agregar joya</h2>
+<form id="pForm" class="card">
+<label>Código<input name="code" maxlength="30" required></label>
+<label>Color de la piedra<input name="color" maxlength="80"></label>
+<label>Talla / medida<input name="size" maxlength="120"></label>
+<label>Nombre<input name="name" required maxlength="80" placeholder="Aretes de perla"></label>
+<label>Categoría<select name="category"><option>Aretes</option><option>Anillos</option><option>Collares</option><option>Cadenas</option><option>Pulseras</option><option>Dijes</option><option>Conjuntos</option><option>Otros</option></select></label>
+<label>Precio de venta ($)<input name="price" type="number" inputmode="decimal" min="0" step="0.01" required></label>
+<label>Costo ($)<input name="cost" type="number" inputmode="decimal" min="0" step="0.01" required></label>
+<label>Cantidad disponible<input name="stock" type="number" inputmode="numeric" min="0" step="1" required></label>
+<button class="primary" id="pSave" disabled>Guardar joya</button>
+<button type="button" id="pCancel" hidden>Cancelar</button>
+</form>
+<h2>Mis joyas</h2>
+<input id="search" placeholder="Buscar por código, nombre o categoría" aria-label="Buscar">
+<div id="pList" style="margin-top:10px"></div>
+</section>
+
+<section id="ven" hidden>
+<h2>Registrar venta</h2>
+<form id="vForm" class="card">
+<label>Joya<select name="product" required></select></label>
+<label>Cantidad<input name="qty" type="number" inputmode="numeric" min="1" step="1" value="1" required></label>
+<label>Precio por unidad ($)<input name="unit" type="number" inputmode="decimal" min="0" step="0.01" required></label>
+<label>Clienta<input name="client" maxlength="80" placeholder="Nombre"></label>
+<label>Forma de pago<select name="method"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta</option></select></label>
+<label>Cuánto pagó ($)<input name="paid" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Vacío = pagó todo"></label>
+<button class="primary" id="vSave" disabled>Registrar venta</button>
+</form>
+<h2>Historial</h2>
+<div id="vList"></div>
+</section>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ===== Configuración =====
+const SUPABASE_URL = "https://yyrugshmxhexemtmnabi.supabase.co";
+const SUPABASE_KEY = "PEGA_AQUI_TU_PUBLISHABLE_KEY"; // NUNCA la "secret" ni "service_role"
+
+const $=s=>document.querySelector(s);
+const money=n=>'$'+(Number(n)||0).toFixed(2);
+const day=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+let sb=null,products=[],sales=[],editing=null,busy=false;
+const pf=$('#pForm'),vf=$('#vForm');
+const say=(t,bad)=>{$('#msg').textContent=t;$('#msg').className=bad?'bad':'mut'};
+const check=r=>{if(r.error)throw r.error;return r.data};
+const fail=e=>say('No se pudo: '+(e&&e.message||'revisa tu conexión'),true);
+
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function twoTap(label,fn){const b=el('button',label);let armed=false;b.onclick=async()=>{if(!armed){armed=true;b.textContent='¿Seguro?';b.className='bad';setTimeout(()=>{armed=false;b.textContent=label;b.className=''},3000);return}b.disabled=true;try{await fn();await load()}catch(e){fail(e);b.disabled=false}};return b}
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(o=>o.setAttribute('aria-selected',o===b));
+  $('#inv').hidden=b.dataset.tab!=='inv';$('#ven').hidden=b.dataset.tab!=='ven';
+});
+
+async function load(){
+  const [j,c,v]=await Promise.all([
+    sb.from('joyas').select('*').order('categoria').order('codigo'),
+    sb.from('costos').select('*'),
+    sb.from('ventas').select('*').order('fecha',{ascending:false}).limit(1000)]);
+  const costs=new Map(check(c).map(x=>[x.codigo,x.costo]));
+  products=check(j).map(p=>({code:p.codigo,name:p.nombre,category:p.categoria,price:p.precio||0,cost:costs.get(p.codigo)||0,stock:p.cantidad,color:p.color||'',size:p.talla||''}));
+  sales=check(v);
+  renderProducts();renderSales();
+}
+
+function renderProducts(){
+  const q=$('#search').value.toLowerCase(),box=$('#pList');box.replaceChildren();
+  const list=products.filter(p=>(p.name+' '+p.category+' '+p.code).toLowerCase().includes(q));
+  if(!list.length)box.append(el('p','Sin resultados.','mut'));
+  for(const p of list){
+    const r=el('div',null,'card row');
+    const i=el('img');i.loading='lazy';i.alt=p.name;
+    // Usa las fotos de tu página: fotos/CODIGO.jpg (139E18 usa 139E.jpg)
+    let tried=false;i.onerror=()=>{const base=p.code.replace(/E\d\d$/,'E');if(!tried&&base!==p.code){tried=true;i.src='fotos/'+base+'.jpg'}else i.replaceWith(el('div',null,'ph'))};
+    i.src='fotos/'+encodeURIComponent(p.code)+'.jpg';r.append(i);
+    const t=el('div',null,'grow');t.append(el('strong',p.name+' '+p.code),el('div',[p.color,p.size&&'Talla/medida: '+p.size].filter(Boolean).join(' · '),'mut'),el('div',p.category+' · '+money(p.price)+' (costo '+money(p.cost)+')','mut'),
+      el('div',p.stock<=0?'Agotado':'Quedan '+p.stock,p.stock<=1?'bad':'mut'));
+    const ed=el('button','Editar');ed.onclick=()=>{editing=p.code;for(const k of ['code','color','size','name','category','price','cost','stock'])pf.elements[k].value=p[k];pf.elements.code.readOnly=true;$('#pTitle').textContent='Editar joya';$('#pCancel').hidden=false;$('#pTitle').scrollIntoView()};
+    r.append(t,ed,twoTap('Borrar',async()=>check(await sb.from('joyas').delete().eq('codigo',p.code))));box.append(r);
+  }
+  const s=vf.elements.product,cur=s.value;s.replaceChildren(new Option('Elige una joya',''));
+  for(const p of products)if(p.stock>0)s.append(new Option(p.name+' '+p.code+' ('+p.stock+') · '+money(p.price),p.code));
+  s.value=cur;if(s.selectedIndex<0)s.value='';
+}
+
+function renderSales(){
+  const today=day(Date.now()),month=today.slice(0,7);let h=0,m=0,g=0,d=0;
+  const box=$('#vList');box.replaceChildren();
+  if(!sales.length)box.append(el('p','Aún no hay ventas.','mut'));
+  sales.forEach((v,n)=>{
+    const total=v.cantidad*v.precio,owed=Math.max(0,total-v.pagado),k=day(v.fecha);
+    if(k===today)h+=total;if(k.startsWith(month)){m+=total;g+=total-v.cantidad*v.costo}d+=owed;
+    if(n>=100)return;
+    const r=el('div',null,'card row'),t=el('div',null,'grow');
+    t.append(el('strong',v.cantidad+' × '+v.nombre+' '+v.codigo+' · '+money(total)),el('div',new Date(v.fecha).toLocaleDateString('es-EC')+' · '+(v.clienta||'Sin nombre')+' · '+v.forma,'mut'),
+      el('div',owed>0.004?'Debe '+money(owed):'Pagado',owed>0.004?'bad':'mut'));
+    r.append(t);
+    if(owed>0.004)r.append(twoTap('Marcar pagado',async()=>check(await sb.from('ventas').update({pagado:total}).eq('id',v.id))));
+    r.append(twoTap('Anular',async()=>check(await sb.rpc('anular_venta',{p_id:v.id}))));
+    box.append(r);
+  });
+  $('#sHoy').textContent=money(h);$('#sMes').textContent=money(m);$('#sGan').textContent=money(g);$('#sDeb').textContent=money(d);
+}
+
+$('#search').oninput=renderProducts;
+const reset=()=>{editing=null;pf.reset();pf.elements.code.readOnly=false;$('#pTitle').textContent='Agregar joya';$('#pCancel').hidden=true};
+$('#pCancel').onclick=reset;
+
+pf.onsubmit=async e=>{
+  e.preventDefault();if(busy)return;busy=true;$('#pSave').disabled=true;
+  const f=pf.elements,codigo=f.code.value.trim();
+  const row={codigo,nombre:f.name.value.trim(),categoria:f.category.value,precio:+f.price.value,cantidad:Math.round(+f.stock.value),color:f.color.value.trim(),talla:f.size.value.trim()};
+  try{
+    // insert (no upsert) para no pisar una joya que ya existe
+    check(editing?await sb.from('joyas').update(row).eq('codigo',editing):await sb.from('joyas').insert(row));
+    check(await sb.from('costos').upsert({codigo,costo:+f.cost.value}));
+    reset();say('Joya guardada.');await load();
+  }catch(x){fail(x)}
+  busy=false;$('#pSave').disabled=false;
+};
+
+vf.elements.product.onchange=()=>{const p=products.find(x=>x.code===vf.elements.product.value);vf.elements.unit.value=p?p.price:''};
+vf.onsubmit=async e=>{
+  e.preventDefault();if(busy)return;
+  const f=vf.elements,qty=Math.round(+f.qty.value),unit=+f.unit.value;
+  busy=true;$('#vSave').disabled=true;
+  try{
+    check(await sb.rpc('registrar_venta',{p_codigo:f.product.value,p_cantidad:qty,p_precio:unit,p_clienta:f.client.value.trim(),p_forma:f.method.value,p_pagado:f.paid.value===''?qty*unit:+f.paid.value}));
+    vf.reset();say('Venta registrada.');await load();
+  }catch(x){fail(x)}
+  busy=false;$('#vSave').disabled=false;
+};
+
+async function enter(){
+  say('Cargando…');
+  try{
+    if(!check(await sb.rpc('es_admin'))){await sb.auth.signOut();return say('Este usuario no tiene permiso.',true)}
+    await load();
+    $('#login').hidden=true;$('#app').hidden=false;$('#pSave').disabled=false;$('#vSave').disabled=false;say('');
+  }catch(e){fail(e)}
+}
+$('#login').onsubmit=async e=>{
+  e.preventDefault();if(!sb)return;
+  const f=e.target.elements;
+  const {error}=await sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.password.value});
+  if(error)return say('Correo o contraseña incorrectos, o falta la clave de configuración.',true);
+  e.target.reset();enter();
+};
+$('#logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
+// Al volver a la app, trae los datos nuevos
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#app').hidden)load().catch(fail)});
+
+(async()=>{
+  if(!window.supabase)return say('No cargó Supabase. Revisa tu internet.',true);
+  if(SUPABASE_KEY.startsWith('PEGA'))return say('Falta pegar tu publishable key en admin.html.',true);
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  const {data}=await sb.auth.getSession();
+  if(data.session)enter();
+})();
+</script>
+</body>
+</html>
