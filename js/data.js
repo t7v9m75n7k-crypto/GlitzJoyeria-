@@ -541,7 +541,7 @@ window.CATALOGO = {
 "n":"Anillo"
 },
 {
-"c":"N024",
+"c":"N024","ag":1,
 "p":42,
 "k":"Talla",
 "o":[
