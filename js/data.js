@@ -920,7 +920,7 @@ window.CATALOGO = {
 "n":"Aretes"
 },
 {
-"c":"N071",
+"c":"N071","ag":1,
 "p":13,
 "n":"Aretes Corazón Pavé"
 },
@@ -1673,7 +1673,7 @@ window.CATALOGO = {
 "n":"Pulsera"
 },
 {
-"c":"1900237",
+"c":"1900237","ag":1,
 "p":69,
 "k":"Largo",
 "fijo":"45 cm",
