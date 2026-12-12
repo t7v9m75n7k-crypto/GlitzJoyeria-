@@ -1240,7 +1240,7 @@ window.CATALOGO = {
 "n":"Aretes"
 },
 {
-"c":"1586400",
+"c":"1586400","ag":1,
 "p":35,
 "n":"Aretes"
 },
@@ -1345,7 +1345,7 @@ window.CATALOGO = {
 "n":"Aretes"
 },
 {
-"c":"1691594",
+"c":"1691594","ag":1,
 "p":49,
 "n":"Aretes"
 },
