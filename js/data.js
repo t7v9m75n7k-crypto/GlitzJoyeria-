@@ -1335,7 +1335,7 @@ window.CATALOGO = {
 "n":"Argollas Esferas Triples"
 },
 {
-"c":"1683200",
+"c":"1683200","ag":1,
 "p":49,
 "n":"Aretes"
 },
@@ -1385,7 +1385,7 @@ window.CATALOGO = {
 "n":"Aretes"
 },
 {
-"c":"1691974",
+"c":"1691974","ag":1,
 "p":72,
 "n":"Aretes"
 },
