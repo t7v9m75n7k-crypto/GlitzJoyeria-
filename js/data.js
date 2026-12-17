@@ -1397,7 +1397,7 @@ window.CATALOGO = {
 ],
 "pulseras":[
 {
-"c":"N046",
+"c":"N046","ag":1,
 "p":12,
 "n":"Dije Corazón"
 },
