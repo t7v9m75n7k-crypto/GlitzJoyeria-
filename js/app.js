@@ -352,6 +352,8 @@
   // Lo que no esté en la base se queda como dice data.js
   function applyStock(catalog, rows) {
     var db = {};
+    // lo marcado agotado en data.js se queda agotado aunque la base tenga stock
+    Object.keys(catalog).forEach(function (sec) { catalog[sec].forEach(function (p) { p.agFijo = !!p.ag; }); });
     rows.forEach(function (r) { db[r.codigo] = r; });
     function price(r, old) { return Number(r.precio) > 0 ? Number(r.precio) : old; }
     Object.keys(catalog).forEach(function (sec) {
@@ -386,6 +388,10 @@
     });
   }
 
+  function keepManualSoldOut(catalog) {
+    Object.keys(catalog).forEach(function (sec) { catalog[sec].forEach(function (p) { if (p.agFijo) p.ag = 1; }); });
+  }
+
   function loadStock() {
     if (!window.fetch) return Promise.resolve();
     var request = fetch(SUPABASE_URL + "/rest/v1/joyas?select=codigo,precio,cantidad", {
@@ -397,7 +403,7 @@
     // si la base tarda o falla, la página se muestra igual
     var timeout = new Promise(function (ok, no) { setTimeout(function () { no(new Error("tiempo")); }, 4000); });
     return Promise.race([request, timeout])
-      .then(function (rows) { applyStock(window.CATALOGO, rows); })
+      .then(function (rows) { applyStock(window.CATALOGO, rows); keepManualSoldOut(window.CATALOGO); })
       .catch(function (e) { console.warn("Sin datos de la base:", e.message); });
   }
 

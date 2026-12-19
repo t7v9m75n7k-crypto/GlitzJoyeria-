@@ -1567,7 +1567,7 @@ window.CATALOGO = {
 "n":"Collar"
 },
 {
-"c":"1900519",
+"c":"1900519","ag":1,
 "p":39,
 "k":"Largo",
 "fijo":"45 cm",
